@@ -139,7 +139,7 @@ longtail-100/
 
 ## Submission checklist (hackathon)
 
-- [x] Live demo (static site — deploy to GitHub Pages)
+- [x] Live demo — https://longtail-100.vercel.app (primary, Vercel) and https://lumuti118.github.io/longtail-100/ (mirror, GitHub Pages); basket verified rendering in a browser on both, $100.00 total, no errors
 - [x] Public GitHub repo (https://github.com/lumuti118/longtail-100)
 - [ ] Demo video, max 3 minutes (not recorded yet)
 - [x] README with setup steps, `.env.example`, "How CoinGecko API is used"
