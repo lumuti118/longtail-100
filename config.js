@@ -25,6 +25,13 @@ window.APP_CONFIG = {
   // CoinGecko Pro API base URL (used only when a key is set).
   COINGECKO_API_BASE_PRO: "https://pro-api.coingecko.com/api/v3",
 
+  // Keyless pass-through proxy for the public API (Vercel function URL).
+  // Empty = call CoinGecko directly. Set to the deployed function URL
+  // (e.g. https://longtail-100.vercel.app/api/coingecko) so the browser
+  // works: the proxy makes the server-side call CoinGecko allows without
+  // a key. This URL is public and safe to commit — the proxy holds no key.
+  COINGECKO_PROXY_BASE: "",
+
   // Public Solana RPC used to read the connected wallet's SOL balance.
   SOLANA_RPC_URL: "https://api.mainnet-beta.solana.com",
 
