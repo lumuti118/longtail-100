@@ -55,6 +55,27 @@
     return h;
   }
 
+  // Build a CoinGecko request URL.
+  // - With an API key (local testing only): call the Pro API directly.
+  // - Without a key: go through the keyless pass-through proxy when one is
+  //   configured (COINGECKO_PROXY_BASE). CoinGecko's onchain endpoints
+  //   reject browser requests (they carry an Origin header) without a key,
+  //   but answer the same request server-side — the proxy makes that
+  //   server-side call and returns the JSON with CORS enabled.
+  // - Otherwise: call the public API directly (works server-side; the
+  //   onchain endpoints 401 from browsers — see README.md).
+  function apiUrl(path, query) {
+    var clean = String(path).replace(/^\/+/, "");
+    if (hasApiKey()) {
+      return API_BASE + "/" + clean + (query ? "?" + query : "");
+    }
+    var proxy = CONFIG.COINGECKO_PROXY_BASE && String(CONFIG.COINGECKO_PROXY_BASE).trim();
+    if (proxy) {
+      return proxy.replace(/\/+$/, "") + "?path=" + encodeURIComponent(clean) + (query ? "&" + query : "");
+    }
+    return API_BASE + "/" + clean + (query ? "?" + query : "");
+  }
+
   function formatUsd(n) {
     if (n === null || n === undefined || isNaN(n)) return "—";
     if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
@@ -146,9 +167,10 @@
 
   // Top 100 coins by market cap -> a Set of upper-case symbols to exclude.
   function fetchTop100Symbols() {
-    var url =
-      API_BASE +
-      "/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1";
+    var url = apiUrl(
+      "/coins/markets",
+      "vs_currency=usd&order=market_cap_desc&per_page=100&page=1"
+    );
     return fetchJson(url).then(function (coins) {
       var set = {};
       coins.forEach(function (c) {
@@ -161,7 +183,7 @@
   // Live trending pools on Solana. Returns the raw `data` array.
   function fetchTrendingPools() {
     return fetchJson(
-      API_BASE + "/onchain/networks/solana/trending_pools"
+      apiUrl("/onchain/networks/solana/trending_pools", "")
     ).then(function (json) {
       if (!json || !Array.isArray(json.data)) {
         throw new Error("Unexpected response from CoinGecko trending pools.");
@@ -174,10 +196,10 @@
   // Returns a map address -> { name, symbol } (empty map on any failure).
   function fetchTokenDetails(addresses) {
     if (!hasApiKey() || !addresses.length) return Promise.resolve({});
-    var url =
-      API_BASE +
-      "/onchain/networks/solana/tokens/multi/" +
-      addresses.join(",");
+    var url = apiUrl(
+      "/onchain/networks/solana/tokens/multi/" + addresses.join(","),
+      ""
+    );
     return fetchJson(url)
       .then(function (json) {
         var map = {};
@@ -196,8 +218,7 @@
   // KEY-ONLY: holder count for one token address (null on any failure).
   function fetchHolders(address) {
     if (!hasApiKey() || !address) return Promise.resolve(null);
-    var url =
-      API_BASE + "/onchain/networks/solana/token_holders/" + address;
+    var url = apiUrl("/onchain/networks/solana/token_holders/" + address, "");
     return fetchJson(url)
       .then(function (json) {
         var total =
