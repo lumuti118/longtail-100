@@ -1,0 +1,177 @@
+/* longtail-100 — plain, friendly, mobile-first. No framework. */
+
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #faf7f0;
+  --panel: #ffffff;
+  --ink: #1c2430;
+  --muted: #5c6675;
+  --line: #e5ded0;
+  --accent: #0f766e;
+  --accent-dark: #0b5e57;
+  --up: #15803d;
+  --down: #b91c1c;
+  --warn-bg: #fef3c7;
+  --radius: 14px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+.hero, main, footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.hero { padding-top: 40px; padding-bottom: 8px; }
+.hero h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+.lede { font-size: 1.1rem; margin: 0 0 8px; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.875rem; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 20px 0;
+}
+
+h2 { font-size: 1.25rem; margin: 0 0 12px; }
+
+.controls {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .controls { grid-template-columns: 240px 1fr; }
+}
+
+.field-label { display: block; font-weight: 650; margin-bottom: 6px; }
+.field-hint { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+input[type="number"] {
+  width: 100%;
+  font-size: 1.25rem;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+input[type="number"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.risk-field { border: 0; padding: 0; margin: 0; }
+.risk-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.risk-option:has(input:checked) { border-color: var(--accent); background: #f0fdfa; }
+.risk-option input { margin-top: 4px; accent-color: var(--accent); }
+
+.btn {
+  font-size: 1rem;
+  font-weight: 650;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  cursor: pointer;
+  background: #fff;
+  color: var(--accent-dark);
+}
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+.btn-secondary { margin-top: 8px; }
+
+.status { min-height: 1.4em; margin: 12px 0 0; }
+.status-error { color: var(--down); font-weight: 600; }
+
+.callout {
+  background: var(--warn-bg);
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 16px;
+}
+
+.basket-head h2 { margin-bottom: 4px; }
+.basket-head p { margin-top: 0; }
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.symbol { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.02em; }
+.change { font-weight: 700; white-space: nowrap; }
+.change.up { color: var(--up); }
+.change.down { color: var(--down); }
+.token-name { margin: 2px 0 0; font-weight: 600; }
+
+.alloc { margin: 14px 0 6px; padding: 12px; background: #f0fdfa; border-radius: 10px; }
+.alloc-amount { font-size: 1.6rem; font-weight: 800; }
+.alloc-sub { color: var(--muted); font-size: 0.9rem; }
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; font-weight: 600; }
+
+.explain { margin: 10px 0 0; }
+.risk-note {
+  margin: 10px 0 0;
+  background: var(--warn-bg);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
+}
+.pool-link { display: inline-block; margin-top: 12px; color: var(--accent-dark); font-weight: 600; }
+
+.glossary dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+.glossary dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 0; }
+
+footer { padding: 8px 16px 40px; }
+footer a { color: var(--accent-dark); font-weight: 600; }
