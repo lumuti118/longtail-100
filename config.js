@@ -30,7 +30,7 @@ window.APP_CONFIG = {
   // (e.g. https://longtail-100.vercel.app/api/coingecko) so the browser
   // works: the proxy makes the server-side call CoinGecko allows without
   // a key. This URL is public and safe to commit — the proxy holds no key.
-  COINGECKO_PROXY_BASE: "",
+  COINGECKO_PROXY_BASE: "https://longtail-100.vercel.app/api/coingecko",
 
   // Public Solana RPC used to read the connected wallet's SOL balance.
   SOLANA_RPC_URL: "https://api.mainnet-beta.solana.com",
