@@ -73,6 +73,18 @@ using the `x-cg-pro-api-key` header — the hackathon Analyst key is a Pro
 key, so the public API's demo-key header does not apply. Without a key it
 uses the public API (`api.coingecko.com`).
 
+### Why a pass-through proxy?
+
+CoinGecko's onchain endpoints return `401 "Requests without API key are
+not allowed"` when the request comes from a browser (browsers attach an
+`Origin` header) — while the identical request without that header,
+server-side, returns 200 with no key at all. So the deployed site calls
+CoinGecko through a tiny keyless proxy (`api/coingecko.js`, a Vercel
+serverless function) that makes the server-side call and returns the JSON
+with CORS enabled. The proxy forwards only an allowlist of the endpoints
+the app uses, holds no API key, and CoinGecko remains the app's only data
+source.
+
 ### API key setup
 
 The key lives in **one place only**: `config.js` (`COINGECKO_API_KEY`).
@@ -108,6 +120,7 @@ longtail-100/
 ├── index.html      # single page: controls, basket cards, glossary, wallet
 ├── styles.css      # plain CSS, mobile-first
 ├── app.js          # all logic: fetch, filter, basket, wallet, rendering
+├── api/coingecko.js # keyless CoinGecko pass-through (Vercel function)
 ├── config.js       # THE ONLY place for the API key (empty by default)
 ├── .env.example    # documents COINGECKO_API_KEY (placeholder only)
 └── README.md       # this file
@@ -127,7 +140,7 @@ longtail-100/
 ## Submission checklist (hackathon)
 
 - [x] Live demo (static site — deploy to GitHub Pages)
-- [ ] Public GitHub repo (not created yet)
+- [x] Public GitHub repo (https://github.com/lumuti118/longtail-100)
 - [ ] Demo video, max 3 minutes (not recorded yet)
 - [x] README with setup steps, `.env.example`, "How CoinGecko API is used"
 - [x] CoinGecko attribution in the app
