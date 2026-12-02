@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="What can I buy with $100? A beginner-friendly basket of long-tail Solana tokens outside the top 100, built on live CoinGecko data.">
+  <title>What can I buy with $100? — Long-tail Solana basket</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <h1>What can I buy with $100?</h1>
+    <p class="lede">
+      Pick a budget and a risk level. We look at what is trending on Solana
+      <em>right now</em>, skip the 100 biggest coins, and suggest a small basket
+      of lesser-known tokens — with plain-language numbers, no jargon.
+    </p>
+    <p class="muted small">
+      “Long tail” means tokens outside the top 100 by market value.
+      Prices move fast, so every number below is fetched live when you load the page.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Build your basket">
+      <div class="controls">
+        <label class="field">
+          <span class="field-label">Your budget (USD)</span>
+          <input id="budget" type="number" min="10" max="10000" step="10" value="100" inputmode="decimal">
+          <span class="field-hint">$10 – $10,000</span>
+        </label>
+
+        <fieldset class="field risk-field">
+          <legend class="field-label">How much risk feels OK?</legend>
+          <label class="risk-option">
+            <input type="radio" name="risk" value="cautious">
+            <span><strong>Cautious</strong><br>Calmer tokens with the most backing behind them.</span>
+          </label>
+          <label class="risk-option">
+            <input type="radio" name="risk" value="balanced" checked>
+            <span><strong>Balanced</strong><br>A mix of steady and fast-moving tokens.</span>
+          </label>
+          <label class="risk-option">
+            <input type="radio" name="risk" value="bold">
+            <span><strong>Bold</strong><br>The wildest movers today — biggest swings, both ways.</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <button id="build-btn" class="btn btn-primary">Build my basket</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p class="muted small">
+        Data is cached for 5 minutes so we stay inside CoinGecko's free rate limit.
+        Nothing here is financial advice — always check a token yourself before buying.
+      </p>
+    </section>
+
+    <section id="results" aria-label="Your basket" aria-live="polite"></section>
+
+    <section class="panel glossary" aria-label="What the numbers mean">
+      <h2>What the numbers mean</h2>
+      <dl>
+        <div><dt>Price</dt><dd>What one token costs in US dollars, right now.</dd></div>
+        <div><dt>24h change</dt><dd>How much the price moved in the last 24 hours. Green means up, red means down.</dd></div>
+        <div><dt>Liquidity</dt><dd>How much money is backing the token in its biggest trading pool. More liquidity usually means you can buy or sell without moving the price much.</dd></div>
+        <div><dt>24h volume</dt><dd>How much of the token was traded in the last day. Higher usually means more people are actively trading it.</dd></div>
+        <div><dt>Market value</dt><dd>What all of the token's supply is worth together. Smaller means earlier — and riskier.</dd></div>
+        <div><dt>Holders</dt><dd>How many wallets hold the token. (Shown once an API key is configured — the public API does not include it.)</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-label="Wallet">
+      <h2>Solana wallet <span class="muted">(optional)</span></h2>
+      <div id="wallet-box"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> —
+      powered by the CoinGecko API. Token prices and pool data are fetched live
+      from CoinGecko; “long tail” means outside the top 100 coins by market cap.
+    </p>
+    <p class="muted small">
+      Built for the CoinGecko API × Superteam “Long Tail” Solana hackathon (Consumer Apps track).
+      This demo uses CoinGecko's public API without a key; with an Analyst key it also shows
+      full token names and holder counts. Never financial advice.
+    </p>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
