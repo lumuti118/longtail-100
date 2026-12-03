@@ -79,7 +79,10 @@ export default async function handler(req, res) {
   const headers = { Accept: "application/json" };
   if (isKeyed) {
     if (!API_KEY) {
-      return res.status(401).json({ error: "API key not configured on server" });
+      // Answer 200 with an error body (not 401): the app treats an error
+      // body as "unavailable" and degrades gracefully, and the browser
+      // console stays clean while the key is not configured.
+      return res.status(200).json({ error: "API key not configured on server" });
     }
     upstreamBase = PRO_UPSTREAM;
     headers["x-cg-pro-api-key"] = API_KEY;
