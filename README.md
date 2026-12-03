@@ -81,12 +81,15 @@ attribution guide.
 | Trending pools, prices, 24h change, liquidity, volume, market value | ✅ | ✅ |
 | Top-100 exclusion | ✅ | ✅ |
 | Full token names | symbol only | ✅ (`tokens/multi`) |
-| Holder counts | shows "needs API key" | ✅ (`token_holders`) |
+| Holder counts | shows "needs API key" | ✅ (`tokens/{address}/info`) |
 
 The single-token, multi-token, new-pools and holder endpoints return
-`401 "Requests without API key are not allowed"` on the public tier, so the
-app only calls them when a key is configured — and degrades gracefully
-otherwise. Holder counts are **never guessed**.
+`401 "Requests without API key are not allowed"` on the public tier. The
+app always requests them through the server-side proxy: when the proxy
+holds an Analyst key (Vercel env var `COINGECKO_API_KEY`) it answers
+from the Pro API; otherwise the proxy answers 401 and the app degrades
+gracefully (names stay symbols, holders show as unavailable). Holder
+counts are **never guessed**.
 
 With a key, the app talks to the **Pro API** (`pro-api.coingecko.com`)
 using the `x-cg-pro-api-key` header — the hackathon Analyst key is a Pro
@@ -98,17 +101,23 @@ uses the public API (`api.coingecko.com`).
 CoinGecko's onchain endpoints return `401 "Requests without API key are
 not allowed"` when the request comes from a browser (browsers attach an
 `Origin` header) — while the identical request without that header,
-server-side, returns 200 with no key at all. So the deployed site calls
-CoinGecko through a tiny keyless proxy (`api/coingecko.js`, a Vercel
-serverless function) that makes the server-side call and returns the JSON
-with CORS enabled. The proxy forwards only an allowlist of the endpoints
-the app uses, holds no API key, and CoinGecko remains the app's only data
-source.
+server-side, returns 200 with no key at all for the public endpoints. So
+the deployed site calls CoinGecko through a tiny proxy (`api/coingecko.js`,
+a Vercel serverless function) that makes the server-side call and returns
+the JSON with CORS enabled. The proxy forwards only an allowlist of the
+endpoints the app uses, and CoinGecko remains the app's only data source.
+For the key-gated endpoints (token names, holder counts) the proxy uses
+the Analyst key from the server environment (`COINGECKO_API_KEY` Vercel
+env var) against the Pro API — the key never reaches the browser, is
+never logged, and is never committed to the repo. Without the env var,
+those endpoints answer 401 and the app falls back gracefully.
 
 ### API key setup
 
-The key lives in **one place only**: `config.js` (`COINGECKO_API_KEY`).
-`.env.example` documents the matching variable name.
+The key lives in two places, never in the repo: `config.js`
+(`COINGECKO_API_KEY`) for local testing, and the `COINGECKO_API_KEY`
+environment variable on Vercel for the deployed site (the server-side
+proxy reads it). `.env.example` documents the matching variable name.
 
 ```bash
 cp .env.example .env   # for reference only — the static site reads config.js
@@ -139,8 +148,9 @@ No transaction is ever sent, no signature is ever requested, no funds move.
 longtail-100/
 ├── index.html      # single page: controls, basket cards, glossary, wallet
 ├── styles.css      # plain CSS, mobile-first
+├── favicon.svg     # "$" coin icon for the browser tab
 ├── app.js          # all logic: fetch, filter, basket, wallet, rendering
-├── api/coingecko.js # keyless CoinGecko pass-through (Vercel function)
+├── api/coingecko.js # CoinGecko pass-through (Vercel function, server-side key)
 ├── config.js       # THE ONLY place for the API key (empty by default)
 ├── .env.example    # documents COINGECKO_API_KEY (placeholder only)
 ├── screenshots/    # app screenshots used in this README
