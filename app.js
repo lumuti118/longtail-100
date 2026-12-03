@@ -6,9 +6,12 @@
  *   1. GET /coins/markets (top 100 by market cap)  -> exclusion set
  *   2. GET /onchain/networks/solana/trending_pools -> live long-tail pools
  *   3. Filter out top-100 + stablecoins, apply the risk band, build a basket
- *   4. WITH an API key only: GET /onchain/.../tokens/multi/{addresses}
- *      (full token names) and GET /onchain/.../token_holders/{address}
- *      (holder counts). Without a key those two fields show as unavailable.
+ *   4. Enrichment (best effort, via the server-side proxy): GET
+ *      /onchain/.../tokens/multi/{addresses} (full token names) and GET
+ *      /onchain/.../tokens/{address}/info (holder count, in
+ *      attributes.holders.count). The proxy holds the Analyst key when
+ *      one is configured server-side; without it those two fields show
+ *      as unavailable.
  *
  * The public (no-key) API is rate-limited, so responses are cached in
  * localStorage for CACHE_TTL_MS and calls are made one at a time.
@@ -192,10 +195,12 @@
     });
   }
 
-  // KEY-ONLY: full token names/symbols for a list of addresses.
-  // Returns a map address -> { name, symbol } (empty map on any failure).
+  // Full token names/symbols for a list of addresses, via the server-side
+  // proxy (the proxy holds the Analyst key when one is configured; the
+  // browser never sees it). Returns a map address -> { name, symbol }
+  // (empty map on any failure — the app degrades gracefully).
   function fetchTokenDetails(addresses) {
-    if (!hasApiKey() || !addresses.length) return Promise.resolve({});
+    if (!addresses.length) return Promise.resolve({});
     var url = apiUrl(
       "/onchain/networks/solana/tokens/multi/" + addresses.join(","),
       ""
@@ -215,16 +220,19 @@
       });
   }
 
-  // KEY-ONLY: holder count for one token address (null on any failure).
+  // Holder count for one token address, via the server-side proxy (same
+  // key arrangement as fetchTokenDetails). The count comes from the token
+  // info endpoint (data.attributes.holders.count). Null on any failure.
   function fetchHolders(address) {
-    if (!hasApiKey() || !address) return Promise.resolve(null);
-    var url = apiUrl("/onchain/networks/solana/token_holders/" + address, "");
+    if (!address) return Promise.resolve(null);
+    var url = apiUrl("/onchain/networks/solana/tokens/" + address + "/info", "");
     return fetchJson(url)
       .then(function (json) {
-        var total =
+        var holders =
           json && json.data && json.data.attributes
-            ? json.data.attributes.total_holders
+            ? json.data.attributes.holders
             : null;
+        var total = holders ? holders.count : null;
         return typeof total === "number" ? total : null;
       })
       .catch(function () {
@@ -399,17 +407,23 @@
         meta.filterNote = filtered.note;
         var basket = buildBasket(filtered.tokens, budget);
         meta.fetchedAt = new Date().toISOString();
-        if (!hasApiKey() || !basket.length) {
+        if (!basket.length) {
           return { basket: basket, meta: meta };
         }
-        // Key mode: enrich with full names + holder counts (best effort).
+        // Enrich with full names + holder counts via the server-side proxy
+        // (best effort — the proxy holds the key when one is configured,
+        // and the app degrades gracefully when it does not).
         var addresses = basket.map(function (t) {
           return t.address;
         });
         return fetchTokenDetails(addresses).then(function (details) {
+          var gotNames = false;
           basket.forEach(function (t) {
             if (details[t.address]) {
-              if (details[t.address].name) t.name = details[t.address].name;
+              if (details[t.address].name) {
+                t.name = details[t.address].name;
+                gotNames = true;
+              }
               if (details[t.address].symbol)
                 t.symbol = details[t.address].symbol.toUpperCase();
             }
@@ -420,6 +434,10 @@
             });
           });
           return Promise.all(holderJobs).then(function () {
+            var gotHolders = basket.some(function (t) {
+              return t.holders !== null;
+            });
+            meta.enriched = gotNames || gotHolders;
             return { basket: basket, meta: meta };
           });
         });
@@ -672,9 +690,11 @@
           "Holders",
           t.holders !== null
             ? formatCount(t.holders)
-            : hasApiKey()
+            : state.meta && state.meta.enriched
               ? "unavailable"
-              : "needs API key",
+              : hasApiKey()
+                ? "unavailable"
+                : "needs API key",
         ],
       ];
       facts.forEach(function (f) {
@@ -739,8 +759,8 @@
             "Live data loaded — " +
               res.meta.poolCount +
               " trending Solana pools checked, top 100 excluded." +
-              (res.meta.keyMode === "public"
-                ? " (Public no-key mode: full token names and holder counts need an API key.)"
+              (res.meta.keyMode === "public" && !res.meta.enriched
+                ? " (Full token names and holder counts need an API key on the server.)"
                 : "")
           );
         }
