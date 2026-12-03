@@ -10,6 +10,26 @@ coins, and suggests a small basket of lesser-known tokens — with plain-languag
 numbers and no jargon. Every price, change, liquidity and volume figure is
 fetched **live from CoinGecko**; nothing is hardcoded.
 
+## Screenshots
+
+Captured from the live app on 3 Dec 2026. Token prices and trending pools
+change by the minute, so the numbers in these shots are a snapshot, not
+live data — open the demo to see today's basket.
+
+![Balanced $100 basket on desktop](screenshots/basket-balanced-desktop.png)
+
+*Balanced $100 basket on desktop — live prices, liquidity, 24h volume and
+market value per token, straight from CoinGecko.*
+
+![Basket builder on mobile](screenshots/basket-balanced-mobile.png)
+
+*Same basket builder on mobile — budget and risk controls stack cleanly.*
+
+![Glossary and Solana wallet](screenshots/wallet-and-glossary-desktop.png)
+
+*Plain-language glossary, optional Solana wallet connect, and CoinGecko
+attribution in the footer.*
+
 ## Run it locally
 
 ```bash
@@ -123,6 +143,7 @@ longtail-100/
 ├── api/coingecko.js # keyless CoinGecko pass-through (Vercel function)
 ├── config.js       # THE ONLY place for the API key (empty by default)
 ├── .env.example    # documents COINGECKO_API_KEY (placeholder only)
+├── screenshots/    # app screenshots used in this README
 └── README.md       # this file
 ```
 
@@ -141,8 +162,8 @@ longtail-100/
 
 - [x] Live demo — https://longtail-100.vercel.app (primary, Vercel) and https://lumuti118.github.io/longtail-100/ (mirror, GitHub Pages); basket verified rendering in a browser on both, $100.00 total, no errors
 - [x] Public GitHub repo (https://github.com/lumuti118/longtail-100)
-- [ ] Demo video, max 3 minutes (not recorded yet)
+- [x] Demo video, max 3 minutes — [Long Tail 100 — What can I buy with $100?](https://youtu.be/mauI7PTzBCo) (1:09, Public on YouTube)
 - [x] README with setup steps, `.env.example`, "How CoinGecko API is used"
 - [x] CoinGecko attribution in the app
 - [x] No API key committed anywhere
-- [ ] Submit on Superteam Earn before 15 Dec 2026 23:59 UTC
+- [x] Submit on Superteam Earn before 15 Dec 2026 23:59 UTC — submitted 3 Dec 2026, "Submission Received!" (Consumer Apps track); editable until the deadline
