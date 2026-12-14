@@ -146,11 +146,21 @@
   /* CoinGecko fetching                                                  */
   /* ------------------------------------------------------------------ */
 
-  function fetchJson(url) {
+  function fetchJson(url, isRetry) {
     var cacheKey = "longtail100:" + url;
     var cached = cacheGet(cacheKey);
     if (cached !== null) return Promise.resolve(cached);
     return fetch(url, { headers: cgHeaders() }).then(function (resp) {
+      // The keyless public tier intermittently answers 401/429 on a first
+      // load and then works on reload (observed 14 Dec 2026). Retry once
+      // after a short pause so a transient failure never reaches the user.
+      if (!isRetry && (resp.status === 401 || resp.status === 429 || resp.status >= 500)) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, 1500);
+        }).then(function () {
+          return fetchJson(url, true);
+        });
+      }
       if (resp.status === 429) {
         throw new Error(
           "CoinGecko rate limit reached (429). Please wait a minute and try again — the page caches results for 5 minutes."
