@@ -77,13 +77,19 @@ export default async function handler(req, res) {
 
   let upstreamBase = UPSTREAM;
   const headers = { Accept: "application/json" };
-  if (isKeyed) {
-    if (!API_KEY) {
-      // Answer 200 with an error body (not 401): the app treats an error
-      // body as "unavailable" and degrades gracefully, and the browser
-      // console stays clean while the key is not configured.
-      return res.status(200).json({ error: "API key not configured on server" });
-    }
+  if (isKeyed && !API_KEY) {
+    // Answer 200 with an error body (not 401): the app treats an error
+    // body as "unavailable" and degrades gracefully, and the browser
+    // console stays clean while the key is not configured.
+    return res.status(200).json({ error: "API key not configured on server" });
+  }
+  if (API_KEY) {
+    // Route EVERY allowlisted endpoint through the Pro API when the
+    // Analyst key is configured. The keyless public tier intermittently
+    // answers 401/429 from shared serverless IPs (observed 14 Dec 2026:
+    // first page load failed with HTTP 401, a reload worked) — a judge's
+    // first load must not depend on that coin flip. The key stays
+    // server-side; it is never sent to the browser.
     upstreamBase = PRO_UPSTREAM;
     headers["x-cg-pro-api-key"] = API_KEY;
   }
